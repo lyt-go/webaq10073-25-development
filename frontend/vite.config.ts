@@ -26,6 +26,8 @@ export default defineConfig({
         desk: 'desk.html',
         auditLab: 'audit-lab.html',
         chunkTrials: 'chunk-trials.html',
+        pathReview: 'chunk-trials/path-review.html',
+        pathReviewAlias: 'path-review.html',
       },
     },
     sourcemap: false,

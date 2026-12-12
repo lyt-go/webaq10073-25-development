@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>依赖路径核对页 · 分包方案实测 | 打包审计台</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23164d3b'/%3E%3Cpath d='M8 22 L16 10 L24 22' fill='none' stroke='%23dcece4' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='10' r='2.6' fill='%23e0a458'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="./path-review/path-review.css">
+  </head>
+  <body>
+    <nav class="topnav" aria-label="页面导航">
+      <a href="../">返回打包审计台</a>
+      <a href="../chunk-trials.html">分包方案实测台</a>
+      <a href="../audit-lab.html">产物取证与预算复核</a>
+      <a class="bench-link" id="open-bench" href="../chunk-trials.html" target="_blank" rel="noopener">在新标签页打开试测台</a>
+    </nav>
+    <main>
+      <h1>依赖路径核对页</h1>
+      <p class="lede">
+        整组复核下载归属注解，一次显示<b>签发回执路径</b>与<b>监测概览路径</b>两条路径的办理人；
+        可按路径核对浏览器实际加载的材料。下游签发只采用<b>当前所选且归属注解已经核验</b>的路径的真实归属，
+        同一路径仅保留一份已生效原件，晚到的旧办理只留痕、不再盖章。
+      </p>
+
+      <section class="card" aria-labelledby="entry-title">
+        <h2 id="entry-title">第一步 · 进入路径复核</h2>
+        <p class="gate-hint" id="gate-hint">尚未进入路径复核：页面不会请求归属注解（owner-annotations.json），也不会加载路径材料。</p>
+        <button type="button" id="enter-review">进入路径复核，下载归属注解</button>
+        <p id="review-status" role="status">等待进入路径复核。</p>
+      </section>
+
+      <section class="card" id="paths-section" aria-labelledby="paths-title" hidden>
+        <h2 id="paths-title">两条路径 · 一次显示办理人</h2>
+        <p class="hint" id="group-ann-hint">整组归属注解下载完成后，两张路径卡片同时显示各自办理人；点击卡片即切换核对路径。</p>
+        <div class="path-grid" id="path-cards" role="group" aria-label="选择要核对的依赖路径"></div>
+        <p id="group-annotation-status" role="status"></p>
+      </section>
+
+      <section class="card" id="detail-section" aria-labelledby="detail-title" hidden>
+        <h2 id="detail-title">第二步 · 按路径核对实际加载材料</h2>
+        <div class="current-context" id="current-context">
+          <span>当前所选路径：<strong id="current-path-name">未选择</strong></span>
+          <span>归属办理人：<strong id="current-owner">—</strong></span>
+          <span id="current-ann-badge"></span>
+        </div>
+        <p id="detail-status" role="status"></p>
+        <h3>路径依据</h3>
+        <ul class="facts" id="path-facts"></ul>
+        <h3>该路径本次实际加载的材料请求</h3>
+        <div class="table-wrap">
+          <table class="data" id="material-table">
+            <caption>按路径核对的真实资源加载记录（来自浏览器 Resource Timing）</caption>
+            <thead>
+              <tr><th scope="col">资源路径</th><th scope="col">发起方式</th><th class="num" scope="col">开始 ms</th><th class="num" scope="col">结束 ms</th><th class="num" scope="col">传输 B</th><th class="num" scope="col">响应体 B</th></tr>
+            </thead>
+            <tbody id="material-rows"></tbody>
+          </table>
+        </div>
+        <h3>该路径的归属注解请求</h3>
+        <div class="table-wrap">
+          <table class="data" id="annotation-table">
+            <caption>每次切换/核验都发起真实归属注解请求，迟到也保留实际传输</caption>
+            <thead>
+              <tr><th scope="col">时机</th><th scope="col">归属节点</th><th class="num" scope="col">开始 ms</th><th class="num" scope="col">耗时 ms</th><th class="num" scope="col">传输 B</th><th scope="col">结果</th></tr>
+            </thead>
+            <tbody id="annotation-rows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="claim-title">
+        <h2 id="claim-title">第三步 · 领取人按所选路径签发盖章</h2>
+        <form class="claim-form" id="claim-form">
+          <label>领取人
+            <input id="claimant" name="claimant" type="text" maxlength="32" value="当班领取人" autocomplete="off">
+          </label>
+          <button type="submit" id="claim-button">领取当前路径并签发盖章</button>
+          <button type="button" class="ghost" id="recheck-button" hidden>重新核验当前路径注解</button>
+        </form>
+        <p id="claim-status" role="status">请先进入路径复核并选择一条已经查到办理人的路径。</p>
+        <ul class="claim-list" id="pending-list" aria-label="办理中的领取"></ul>
+      </section>
+
+      <section class="card" aria-labelledby="receipts-title">
+        <h2 id="receipts-title">签发回执列表</h2>
+        <p class="hint">每一笔办理都关联<b>领取当时所选的路径</b>，可展开核对其路径依据与真实归属注解请求；
+          同一先有有效原件时，晚到的旧办理不会新增第二份已生效原件。</p>
+        <p id="receipt-summary" class="hint"></p>
+        <ul class="claim-list" id="receipt-list"></ul>
+        <p class="empty" id="receipt-empty">还没有办理记录。选择路径并点击“领取当前路径并签发盖章”后，每笔办理都会列在这里。</p>
+      </section>
+
+      <section class="card" aria-labelledby="transfer-title">
+        <h2 id="transfer-title">真实传输回查</h2>
+        <p class="hint">汇总整组复核、每次路径切换与签发前复核的真实注解请求和材料传输；
+          第一次切换的归属注解即使迟到，完成后仍可在此回查。</p>
+        <div class="table-wrap">
+          <table class="data" id="transfer-table">
+            <caption>归属注解与路径材料的实际浏览器传输（按发生顺序）</caption>
+            <thead>
+              <tr><th scope="col">所属路径/阶段</th><th scope="col">资源</th><th scope="col">发起方式</th><th class="num" scope="col">开始 ms</th><th class="num" scope="col">结束 ms</th><th class="num" scope="col">传输 B</th><th scope="col">状态</th></tr>
+            </thead>
+            <tbody id="transfer-rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+    <footer class="foot">
+      数据保存在本浏览器 localStorage（<code class="path">bundle-audit-desk:path-review-ledger-v1</code>），
+      并镜像到试测台回执键 <code class="path">bundle-audit-desk:chunk-trial-receipts</code>，
+      可从<a href="../chunk-trials.html" target="_blank" rel="noopener">新标签页打开的试测台</a>“签发回执列表”交叉回查。
+    </footer>
+    <script type="module" src="./path-review/app.js"></script>
+  </body>
+</html>

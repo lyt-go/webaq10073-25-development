@@ -12,3 +12,18 @@ button { background: #164d3b; color: white; cursor: pointer; }
 button:disabled { background: #52615d; cursor: default; }
 ul { margin: .5rem 0 0; }
 output { font-weight: 600; }
+.ledger-hint { font-size: .9rem; color: #3c574f; }
+.ledger-empty { color: #647a72; }
+.receipt-list { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; gap: .6rem; }
+.receipt-record { border: 1px solid #ccdad3; border-radius: .45rem; padding: .6rem .8rem; background: #fbfdfc; }
+.receipt-summary-line { font-weight: 600; font-size: .92rem; word-break: break-all; }
+.receipt-record details { margin-top: .35rem; }
+.receipt-record summary { cursor: pointer; color: #075341; font-weight: 700; }
+.receipt-detail-body { margin-top: .5rem; display: grid; gap: .4rem; }
+.receipt-blocked { margin: .3rem 0; padding: .4rem .6rem; background: #fdeee2; border-left: 4px solid #c2671d; border-radius: .25rem; color: #7a3d08; }
+.receipt-table-wrap { overflow-x: auto; }
+.receipt-trace-table { width: 100%; border-collapse: collapse; font-size: .82rem; margin: .25rem 0; }
+.receipt-trace-table caption { text-align: left; font-weight: 700; margin-bottom: .25rem; }
+.receipt-trace-table th, .receipt-trace-table td { border: 1px solid #d3e0da; padding: .28rem .4rem; text-align: left; vertical-align: top; }
+.receipt-trace-table th { background: #e9f2ed; }
+.receipt-trace-table td.num, .receipt-trace-table th.num { text-align: right; font-variant-numeric: tabular-nums; }

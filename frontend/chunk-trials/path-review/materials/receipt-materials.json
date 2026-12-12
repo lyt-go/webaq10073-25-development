@@ -1,0 +1,15 @@
+{
+  "pathId": "receipt",
+  "branch": "签发回执",
+  "window": "发布复核员 · 回执签发窗口",
+  "materials": [
+    { "name": "回执路径材料清单 receipt-materials.json", "role": "登记签发回执分支的实际材料" },
+    { "name": "路径规范化引擎 trace-paths.js", "role": "计算工作台到运行样本的签发回执分支" },
+    { "name": "回执分支模块 receipt-path.js", "role": "汇总该路径加载事实" }
+  ],
+  "checkpoints": [
+    "签发回执节点必须由归属注解给出办理人",
+    "实际加载资源的传输字节计入本次核对",
+    "签发只采用当前所选且注解已核验的路径"
+  ]
+}

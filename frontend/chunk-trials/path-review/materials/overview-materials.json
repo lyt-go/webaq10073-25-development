@@ -1,0 +1,15 @@
+{
+  "pathId": "overview",
+  "branch": "监测概览",
+  "window": "观测值班员 · 监测概览窗口",
+  "materials": [
+    { "name": "概览路径材料清单 overview-materials.json", "role": "登记监测概览分支的实际材料" },
+    { "name": "路径规范化引擎 trace-paths.js", "role": "计算工作台到运行样本的监测概览分支" },
+    { "name": "概览分支模块 overview-path.js", "role": "汇总该路径加载事实" }
+  ],
+  "checkpoints": [
+    "监测概览节点必须由归属注解给出办理人",
+    "实际加载资源的传输字节计入本次核对",
+    "切换路径后以最新一次核验结果为准"
+  ]
+}
